@@ -1,0 +1,22 @@
+{
+  "name": "derivation_chain",
+  "description": "Linear derivation chain of depth 5; the assumption environment passes unchanged through unary links and picks up a second assumption where the chain needs it.",
+  "events": [
+    {"kind": "assumption", "payload": {"datum": "a"}},
+    {"kind": "assumption", "payload": {"datum": "b"}},
+    {"kind": "node", "payload": {"datum": "c1"}},
+    {"kind": "node", "payload": {"datum": "c2"}},
+    {"kind": "node", "payload": {"datum": "c3"}},
+    {"kind": "node", "payload": {"datum": "c4"}},
+    {"kind": "node", "payload": {"datum": "c5"}},
+    {"kind": "justification", "payload": {"consequent": "c5", "antecedents": ["c4"], "informant": ""}},
+    {"kind": "justification", "payload": {"consequent": "c4", "antecedents": ["c3", "b"], "informant": ""}},
+    {"kind": "justification", "payload": {"consequent": "c3", "antecedents": ["c2"], "informant": ""}},
+    {"kind": "justification", "payload": {"consequent": "c2", "antecedents": ["c1"], "informant": ""}},
+    {"kind": "justification", "payload": {"consequent": "c1", "antecedents": ["a"], "informant": ""}}
+  ],
+  "expected": {
+    "labels": {"c1": [["a"]], "c2": [["a"]], "c3": [["a"]], "c4": [["a", "b"]], "c5": [["a", "b"]]},
+    "nogoods": []
+  }
+}

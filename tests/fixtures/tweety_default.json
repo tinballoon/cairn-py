@@ -1,0 +1,19 @@
+{
+  "name": "tweety_default",
+  "description": "Tweety default reasoning: birds fly under the assumption tweety_flies_assumed; a penguin is a bird that does not fly, and deriving ¬tweety_flies_assumed from the penguin case makes {tweety_is_penguin, tweety_flies_assumed} a nogood, so tweety_flies keeps only the bird+default environment.",
+  "events": [
+    {"kind": "assumption", "payload": {"datum": "tweety_is_bird"}},
+    {"kind": "assumption_pair", "payload": {"datum": "tweety_is_penguin"}},
+    {"kind": "assumption_pair", "payload": {"datum": "tweety_flies_assumed"}},
+    {"kind": "node", "payload": {"datum": "tweety_flies"}},
+    {"kind": "node", "payload": {"datum": "tweety_does_not_fly"}},
+    {"kind": "justification", "payload": {"consequent": "tweety_flies", "antecedents": ["tweety_is_bird", "tweety_flies_assumed"], "informant": "birds fly by default"}},
+    {"kind": "justification", "payload": {"consequent": "tweety_is_bird", "antecedents": ["tweety_is_penguin"], "informant": "penguins are birds"}},
+    {"kind": "justification", "payload": {"consequent": "tweety_does_not_fly", "antecedents": ["tweety_is_penguin"], "informant": "penguins do not fly"}},
+    {"kind": "justification", "payload": {"consequent": "¬tweety_flies_assumed", "antecedents": ["tweety_does_not_fly"], "informant": "not flying denies the default"}}
+  ],
+  "expected": {
+    "labels": {"¬tweety_flies_assumed": [["¬tweety_flies_assumed"], ["tweety_is_penguin"]], "tweety_does_not_fly": [["tweety_is_penguin"]], "tweety_flies": [["tweety_flies_assumed", "tweety_is_bird"]], "tweety_flies_assumed": [["tweety_flies_assumed"]], "tweety_is_bird": [["tweety_is_bird"], ["tweety_is_penguin"]]},
+    "nogoods": [["¬tweety_flies_assumed", "tweety_flies_assumed"], ["¬tweety_is_penguin", "tweety_is_penguin"], ["tweety_flies_assumed", "tweety_is_penguin"]]
+  }
+}

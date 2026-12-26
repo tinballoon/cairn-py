@@ -1,0 +1,22 @@
+{
+  "name": "subsumption_minimality",
+  "description": "Label minimality: a superset environment never survives once a subset supports the node, whether the subset arrives later at the same node or flows in from an antecedent; incomparable environments are both kept.",
+  "events": [
+    {"kind": "assumption", "payload": {"datum": "a"}},
+    {"kind": "assumption", "payload": {"datum": "b"}},
+    {"kind": "assumption", "payload": {"datum": "c"}},
+    {"kind": "node", "payload": {"datum": "n"}},
+    {"kind": "node", "payload": {"datum": "m"}},
+    {"kind": "node", "payload": {"datum": "k"}},
+    {"kind": "justification", "payload": {"consequent": 4, "antecedents": [1, 2]}},
+    {"kind": "justification", "payload": {"consequent": 5, "antecedents": [1, 2, 3]}},
+    {"kind": "justification", "payload": {"consequent": 6, "antecedents": [2, 3]}},
+    {"kind": "justification", "payload": {"consequent": 5, "antecedents": [4]}},
+    {"kind": "justification", "payload": {"consequent": 6, "antecedents": [4, 3]}},
+    {"kind": "justification", "payload": {"consequent": 4, "antecedents": [1]}}
+  ],
+  "expected": {
+    "labels": {"4": [[1]], "5": [[1]], "6": [[2, 3], [1, 3]]},
+    "nogoods": []
+  }
+}

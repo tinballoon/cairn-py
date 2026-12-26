@@ -1,0 +1,19 @@
+{
+  "name": "assumption_pair_basics",
+  "description": "Negation-explicit basics (the README example): A and ¬A are jointly nogood; deriving ¬A from B makes {A, B} a nogood, so a node needing both A and B is out while a node needing ¬A gains B's environment.",
+  "events": [
+    {"kind": "assumption_pair", "payload": {"datum": "raining"}},
+    {"kind": "assumption", "payload": {"datum": "forecast_clear"}},
+    {"kind": "node", "payload": {"datum": "ground_wet"}},
+    {"kind": "node", "payload": {"datum": "wet_and_clear"}},
+    {"kind": "node", "payload": {"datum": "stay_dry"}},
+    {"kind": "justification", "payload": {"consequent": "ground_wet", "antecedents": ["raining"], "informant": ""}},
+    {"kind": "justification", "payload": {"consequent": "wet_and_clear", "antecedents": ["raining", "forecast_clear"], "informant": ""}},
+    {"kind": "justification", "payload": {"consequent": "stay_dry", "antecedents": ["¬raining"], "informant": ""}},
+    {"kind": "justification", "payload": {"consequent": "¬raining", "antecedents": ["forecast_clear"], "informant": "forecast_clear implies not raining"}}
+  ],
+  "expected": {
+    "labels": {"¬raining": [["¬raining"], ["forecast_clear"]], "ground_wet": [["raining"]], "raining": [["raining"]], "stay_dry": [["¬raining"], ["forecast_clear"]], "wet_and_clear": []},
+    "nogoods": [["¬raining", "raining"], ["forecast_clear", "raining"]]
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "name": "assumption_pair_basics",
+  "description": "Negation-explicit basics (the README example): A and ¬A are jointly nogood; deriving ¬A from B makes {A, B} a nogood, so a node needing both A and B is out while a node needing ¬A gains B's environment.",
+  "events": [
+    {"kind": "assumption_pair", "payload": {"datum": "raining"}},
+    {"kind": "assumption", "payload": {"datum": "forecast_clear"}},
+    {"kind": "node", "payload": {"datum": "ground_wet"}},
+    {"kind": "node", "payload": {"datum": "wet_and_clear"}},
+    {"kind": "node", "payload": {"datum": "stay_dry"}},
+    {"kind": "justification", "payload": {"consequent": 4, "antecedents": [1]}},
+    {"kind": "justification", "payload": {"consequent": 5, "antecedents": [1, 3]}},
+    {"kind": "justification", "payload": {"consequent": 6, "antecedents": [2]}},
+    {"kind": "justification", "payload": {"consequent": 2, "antecedents": [3], "informant": "forecast_clear implies not raining"}}
+  ],
+  "expected": {
+    "labels": {"1": [[1]], "2": [[2], [3]], "4": [[1]], "5": [], "6": [[2], [3]]},
+    "nogoods": [[1, 2], [1, 3]]
+  }
+}

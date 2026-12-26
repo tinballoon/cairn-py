@@ -1,0 +1,61 @@
+# SPDX-License-Identifier: Apache-2.0
+# Copyright 2026 Tin Balloon LLC
+# cairn-py: Postgres, the REST API and the MCP server (streamable HTTP).
+#   docker compose up -d --build --wait
+#   curl localhost:8000/health ; MCP at http://localhost:8001/mcp
+# api and mcp share one database: every route and tool names a node by its
+# datum (contract v2), so any number of processes may serve one database.
+# No NATMS_CONTRACT is passed: contract 2 on a new volume; on a volume that
+# holds contract v1's log neither starts until it is set. Under
+# NATMS_CONTRACT=1 on a lifted log run api or mcp, not both (docs/contract-1.md,
+# "Serving either contract").
+services:
+  postgres:
+    # a tag and not a digest, on purpose: PostgreSQL's minor releases carry its security fixes
+    image: postgres:16
+    environment:
+      POSTGRES_USER: natms
+      POSTGRES_PASSWORD: ${NATMS_PG_PASSWORD:-natms}
+      POSTGRES_DB: natms
+    ports:
+      - "127.0.0.1:${NATMS_PG_PORT:-5432}:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U natms -d natms"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  api:
+    build: .
+    image: ${NATMS_IMAGE:-cairn-py:local}
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      NATMS_DSN: postgresql://natms:${NATMS_PG_PASSWORD:-natms}@postgres:5432/natms
+    ports:
+      - "127.0.0.1:${NATMS_API_PORT:-8000}:8000"
+
+  mcp:
+    image: ${NATMS_IMAGE:-cairn-py:local}
+    depends_on:
+      postgres:
+        condition: service_healthy
+    command: ["natms-mcp", "--http", "--host", "0.0.0.0", "--port", "8001"]
+    healthcheck:  # the image's own check asks natms-api's port, 8000
+      test: ["CMD", "python", "-c", "import urllib.request,sys; sys.exit(0 if urllib.request.urlopen('http://localhost:8001/health', timeout=4).status==200 else 1)"]
+      interval: 15s
+      timeout: 5s
+      start_period: 10s
+      retries: 3
+    environment:
+      NATMS_DSN: postgresql://natms:${NATMS_PG_PASSWORD:-natms}@postgres:5432/natms
+      # beside localhost: this service's name, by which the project's other containers ask
+      NATMS_MCP_ALLOWED_HOSTS: ${NATMS_MCP_ALLOWED_HOSTS:-mcp}
+    ports:
+      - "127.0.0.1:${NATMS_MCP_PORT:-8001}:8001"
+
+volumes:
+  pgdata:

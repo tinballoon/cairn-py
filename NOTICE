@@ -1,0 +1,7 @@
+cairn-py
+Copyright 2026 Tin Balloon LLC
+
+This product is licensed under the Apache License, Version 2.0 (see LICENSE).
+It is a clean-room implementation written from the published papers of
+Johan de Kleer (1986, 1988); it contains no code from any other ATMS or TMS
+implementation.

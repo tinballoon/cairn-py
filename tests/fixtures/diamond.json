@@ -1,0 +1,22 @@
+{
+  "name": "diamond",
+  "description": "Diamond: two branches share assumption a; a conjunctive join yields the single union environment {a, b, c} (a counted once), a disjunctive join yields both branch environments.",
+  "events": [
+    {"kind": "assumption", "payload": {"datum": "a"}},
+    {"kind": "assumption", "payload": {"datum": "b"}},
+    {"kind": "assumption", "payload": {"datum": "c"}},
+    {"kind": "node", "payload": {"datum": "left"}},
+    {"kind": "node", "payload": {"datum": "right"}},
+    {"kind": "node", "payload": {"datum": "both"}},
+    {"kind": "node", "payload": {"datum": "either"}},
+    {"kind": "justification", "payload": {"consequent": "left", "antecedents": ["a", "b"], "informant": ""}},
+    {"kind": "justification", "payload": {"consequent": "right", "antecedents": ["a", "c"], "informant": ""}},
+    {"kind": "justification", "payload": {"consequent": "both", "antecedents": ["left", "right"], "informant": ""}},
+    {"kind": "justification", "payload": {"consequent": "either", "antecedents": ["left"], "informant": ""}},
+    {"kind": "justification", "payload": {"consequent": "either", "antecedents": ["right"], "informant": ""}}
+  ],
+  "expected": {
+    "labels": {"both": [["a", "b", "c"]], "either": [["a", "b"], ["a", "c"]], "left": [["a", "b"]], "right": [["a", "c"]]},
+    "nogoods": []
+  }
+}

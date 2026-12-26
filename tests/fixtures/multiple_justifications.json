@@ -1,0 +1,19 @@
+{
+  "name": "multiple_justifications",
+  "description": "A node with three justifications: its label is the union of their environments, minimised ({a, c} is subsumed by {a}); a consumer of it combines each remaining environment with its own antecedent.",
+  "events": [
+    {"kind": "assumption", "payload": {"datum": "a"}},
+    {"kind": "assumption", "payload": {"datum": "b"}},
+    {"kind": "assumption", "payload": {"datum": "c"}},
+    {"kind": "node", "payload": {"datum": "r"}},
+    {"kind": "node", "payload": {"datum": "s"}},
+    {"kind": "justification", "payload": {"consequent": "r", "antecedents": ["a", "c"], "informant": ""}},
+    {"kind": "justification", "payload": {"consequent": "r", "antecedents": ["b", "c"], "informant": ""}},
+    {"kind": "justification", "payload": {"consequent": "s", "antecedents": ["r", "c"], "informant": ""}},
+    {"kind": "justification", "payload": {"consequent": "r", "antecedents": ["a"], "informant": ""}}
+  ],
+  "expected": {
+    "labels": {"r": [["a"], ["b", "c"]], "s": [["a", "c"], ["b", "c"]]},
+    "nogoods": []
+  }
+}

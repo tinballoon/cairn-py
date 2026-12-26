@@ -1,0 +1,17 @@
+{
+  "name": "disjunction_elimination",
+  "description": "A ∨ B encoded with pairs as ¬A ⇒ B and ¬B ⇒ A: b holds under ¬a and a under ¬b, the complement justifications make {¬a, ¬b} a nogood, and a node concluded from either disjunct holds in all four unit environments.",
+  "events": [
+    {"kind": "assumption_pair", "payload": {"datum": "a"}},
+    {"kind": "assumption_pair", "payload": {"datum": "b"}},
+    {"kind": "node", "payload": {"datum": "c"}},
+    {"kind": "justification", "payload": {"consequent": 3, "antecedents": [2], "informant": "not a implies b"}},
+    {"kind": "justification", "payload": {"consequent": 1, "antecedents": [4], "informant": "not b implies a"}},
+    {"kind": "justification", "payload": {"consequent": 5, "antecedents": [1]}},
+    {"kind": "justification", "payload": {"consequent": 5, "antecedents": [3]}}
+  ],
+  "expected": {
+    "labels": {"1": [[1], [4]], "2": [[2]], "3": [[3], [2]], "4": [[4]], "5": [[1], [2], [3], [4]]},
+    "nogoods": [[1, 2], [3, 4], [2, 4]]
+  }
+}

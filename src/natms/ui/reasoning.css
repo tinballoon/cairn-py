@@ -1,0 +1,331 @@
+/* SPDX-License-Identifier: Apache-2.0 */
+/* Copyright 2026 Tin Balloon LLC */
+
+/* reasoning.css — the shared vocabulary for showing ATMS reasoning.
+
+   One rule: hue carries logic, ink density carries magnitude, chrome carries brand.
+   Four hues are reserved and mean the same thing on every surface that loads this file:
+
+     --r-as    an assumption, an environment, "holds only under assumptions" (at risk), an unsigned term.
+               A negation or a denial is the same hue, hatched and dashed.
+     --r-bot   ⊥, a nogood, an empty label, blocked. Nothing else: not a warning, not a low score.
+     --r-path  the derivation being traced; transient only (hover, focus, a step), always with a heavier stroke.
+     --r-ok    holds outright: only signed terms and premises, nothing open.
+
+   Magnitudes (risk, reach, scores, capacity) use the neutral --r-mag ramp; sources and provenance use
+   neutral tags. Chrome (ground, ink, fonts) stays with each product: this file only reads --r-* tokens,
+   so it can sit on a cool grey page or on a parchment one.
+
+   The source of truth is cairn-py (src/natms/ui/reasoning.css, with reasoning.js for the DOM builders and
+   reasoning.html for the reference sheet). Another project can take both files unmodified; see docs/ui.md.
+
+   Theming follows prefers-color-scheme, overridden by
+   :root[data-theme="light" | "dark"]. */
+
+:root {
+  --r-as: #1d5bd6;
+  --r-as-ink: #133f97;
+  --r-as-bg: #e5edfd;
+  --r-as-bg-2: #c9d9fa;
+  --r-bot: #c3262b;
+  --r-bot-ink: #9b1b20;
+  --r-bot-bg: #fdeceb;
+  --r-path: #a15c00;
+  --r-path-bg: #fff1d6;
+  --r-ok: #4a5f43;
+  --r-ok-ink: #3a4c34;
+  --r-ok-bg: #e5ebe3;
+  --r-premise-bg: #e8e4de;
+  --r-premise-line: #6b6b6b;
+  /* magnitude ramp, light to heavy; --r-mag-track and --r-mag-fill are what meters use */
+  --r-mag-1: #d0d0d0;
+  --r-mag-2: #a9a9a9;
+  --r-mag-3: #898989;
+  --r-mag-4: #6b6b6b;
+  --r-mag-5: #3d3d3b;
+  --r-mag-track: var(--r-mag-1);
+  --r-mag-fill: var(--r-mag-4);
+  /* neutrals for tags, sources and card chrome that must not borrow a logic hue */
+  --r-ink: #2b2a27;
+  --r-ink-2: #55534e;
+  --r-line: #c9c4ba;
+  --r-surface: #fbfaf7;
+  --r-surface-2: #eeebe5;
+  --r-shadow: 0 10px 30px rgb(20 18 14 / 0.18), 0 2px 6px rgb(20 18 14 / 0.10);
+  --r-mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --r-as: #7aa5ff;
+    --r-as-ink: #c3d5ff;
+    --r-as-bg: #17284a;
+    --r-as-bg-2: #213a6b;
+    --r-bot: #ff6b66;
+    --r-bot-ink: #ffb1ad;
+    --r-bot-bg: #3a1618;
+    --r-path: #f3b54a;
+    --r-path-bg: #3b2a0c;
+    --r-ok: #a8bda0;
+    --r-ok-ink: #cbdcc4;
+    --r-ok-bg: #1f2a1d;
+    --r-premise-bg: #2d2b27;
+    --r-premise-line: #9a9a9a;
+    --r-mag-1: #3a3a38;
+    --r-mag-2: #595957;
+    --r-mag-3: #7a7a78;
+    --r-mag-4: #9a9a9a;
+    --r-mag-5: #e5e5e5;
+    --r-ink: #ece8df;
+    --r-ink-2: #bdb7ab;
+    --r-line: #45423c;
+    --r-surface: #1f1e1b;
+    --r-surface-2: #292824;
+    --r-shadow: 0 10px 30px rgb(0 0 0 / 0.5), 0 2px 6px rgb(0 0 0 / 0.4);
+  }
+}
+:root[data-theme="dark"] {
+  --r-as: #7aa5ff;
+  --r-as-ink: #c3d5ff;
+  --r-as-bg: #17284a;
+  --r-as-bg-2: #213a6b;
+  --r-bot: #ff6b66;
+  --r-bot-ink: #ffb1ad;
+  --r-bot-bg: #3a1618;
+  --r-path: #f3b54a;
+  --r-path-bg: #3b2a0c;
+  --r-ok: #a8bda0;
+  --r-ok-ink: #cbdcc4;
+  --r-ok-bg: #1f2a1d;
+  --r-premise-bg: #2d2b27;
+  --r-premise-line: #9a9a9a;
+  --r-mag-1: #3a3a38;
+  --r-mag-2: #595957;
+  --r-mag-3: #7a7a78;
+  --r-mag-4: #9a9a9a;
+  --r-mag-5: #e5e5e5;
+  --r-ink: #ece8df;
+  --r-ink-2: #bdb7ab;
+  --r-line: #45423c;
+  --r-surface: #1f1e1b;
+  --r-surface-2: #292824;
+  --r-shadow: 0 10px 30px rgb(0 0 0 / 0.5), 0 2px 6px rgb(0 0 0 / 0.4);
+}
+
+/* ---------- 1. assumption chip ----------
+   .r-chip                 an unsigned assumption: blue outline on a blue wash
+   .r-chip.is-signed       a signed term or premise: the premise square, linen, no hue
+   .r-chip.is-neg          a negation or denial: same blue, hatched and dashed
+   .r-chip.is-nogood       a member of a nogood: red ring
+   .r-chip.is-pruned       struck through: an environment this chip was in has been pruned
+   .r-chip.is-traced       on the derivation being traced (amber, heavier)
+   .r-chip.is-fold         "@source ×5": several chips of one source folded together
+   A .r-src inside carries the node's source as "@name". A button.r-chip is clickable (tap opens its clause). */
+.r-chip {
+  display: inline-flex; align-items: baseline; gap: 4px;
+  max-width: 100%; min-width: 0;
+  padding: 1px 8px; border-radius: 999px;
+  border: 1.4px solid var(--r-as); background: var(--r-as-bg); color: var(--r-as-ink);
+  font: inherit; font-size: 12.5px; font-weight: 550; line-height: 1.5;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; vertical-align: middle;
+  text-align: left;
+}
+.r-chip > .r-chip__name { overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+button.r-chip { cursor: pointer; appearance: none; -webkit-appearance: none; margin: 0; }
+button.r-chip:hover { background: var(--r-as-bg-2); }
+.r-chip:focus-visible { outline: 2px solid var(--r-as); outline-offset: 2px; }
+.r-chip.is-signed {
+  border-color: var(--r-premise-line); background: var(--r-premise-bg); color: var(--r-ink);
+  border-radius: 4px;
+}
+button.r-chip.is-signed:hover { background: var(--r-surface-2); }
+.r-chip.is-neg {
+  border-style: dashed;
+  background: repeating-linear-gradient(135deg, var(--r-as-bg-2) 0 2px, var(--r-as-bg) 2px 6px);
+}
+.r-chip.is-nogood { box-shadow: 0 0 0 2px var(--r-bot); }
+.r-chip.is-pruned { opacity: .7; text-decoration: line-through; text-decoration-color: var(--r-bot); text-decoration-thickness: 2px; }
+.r-chip.is-traced { border-color: var(--r-path); border-width: 2.2px; background: var(--r-path-bg); color: var(--r-ink); }
+.r-chip.is-fold { border-style: dotted; background: transparent; }
+.r-chip .r-src { font: 500 10.5px var(--r-mono); color: var(--r-ink-2); opacity: .95; flex: none; }
+.r-chip .r-glyph { flex: none; font-weight: 700; }
+
+/* a source tag on its own (component 6): no hue, mono, "@" prefix supplied by the text */
+.r-src { font: 500 11px var(--r-mono); color: var(--r-ink-2); }
+.r-src.is-tag { display: inline-block; padding: 0 5px; border-radius: 4px; background: var(--r-surface-2); border: 1px solid var(--r-line); line-height: 1.6; }
+
+/* ---------- 2. environment tray and label stack ----------
+   .r-env                  chips joined by ∧ (the builder inserts .r-and); a set of assumptions
+   .r-env.is-empty         ∅: holds with nothing assumed
+   .r-env.is-bad           the environment is a nogood (red border on a red wash)
+   .r-label                a label: a stack of trays, with .r-count badges in its head */
+.r-env {
+  display: inline-flex; flex-wrap: wrap; align-items: center; gap: 3px 4px;
+  max-width: 100%; min-width: 0; padding: 4px 6px; border-radius: 10px;
+  border: 1px solid var(--r-as-bg-2);
+  background: color-mix(in srgb, var(--r-as-bg) 45%, transparent);
+}
+.r-env .r-and { color: var(--r-as); font-size: 12px; font-weight: 700; padding: 0 1px; }
+.r-env.is-empty { font: 600 13px var(--r-mono); color: var(--r-ok); border-color: var(--r-ok); background: var(--r-ok-bg); padding: 2px 10px; }
+.r-env.is-bad { border-color: color-mix(in srgb, var(--r-bot) 60%, transparent); background: var(--r-bot-bg); }
+.r-env.is-bad .r-and { color: var(--r-bot); }
+.r-env.is-traced { border-color: var(--r-path); border-width: 2px; background: var(--r-path-bg); }
+.r-label { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.r-label__head { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; font-size: 12.5px; color: var(--r-ink-2); }
+.r-label__row { display: flex; align-items: flex-start; gap: 6px; min-width: 0; }
+.r-label__n { font: 600 11px var(--r-mono); color: var(--r-ink-2); padding-top: 6px; min-width: 1.6em; text-align: right; flex: none; }
+.r-label__more { font-size: 12px; color: var(--r-ink-2); }
+.r-count { display: inline-block; font: 600 11.5px var(--r-mono); padding: 1px 8px; border-radius: 999px; background: var(--r-surface-2); color: var(--r-ink-2); border: 1px solid var(--r-line); }
+.r-count.is-bad { background: var(--r-bot-bg); color: var(--r-bot-ink); border-color: transparent; }
+.r-count.is-as { background: var(--r-as-bg); color: var(--r-as-ink); border-color: transparent; }
+
+/* ---------- 3. nogood card ----------
+   ⊥, the red-ringed environment, a kind tag, the asserting source, the clause and its document. */
+.r-nogood {
+  display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 4px 10px; align-items: start;
+  padding: 10px 12px; border-radius: 10px;
+  border: 1px solid color-mix(in srgb, var(--r-bot) 45%, transparent);
+  border-left: 4px solid var(--r-bot);
+  background: color-mix(in srgb, var(--r-bot-bg) 55%, var(--r-surface));
+  color: var(--r-ink); min-width: 0;
+}
+.r-nogood__bot {
+  grid-row: span 3; display: inline-grid; place-items: center; width: 26px; height: 26px; border-radius: 50%;
+  border: 2px solid var(--r-bot); color: var(--r-bot); font-size: 15px; font-weight: 700; line-height: 1;
+}
+.r-nogood__head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 8px; font-size: 13px; }
+.r-nogood__head b { font-weight: 650; }
+.r-nogood__body { display: flex; flex-direction: column; gap: 6px; min-width: 0; font-size: 12.5px; }
+.r-nogood__note { color: var(--r-ink-2); margin: 0; }
+.r-kind {
+  display: inline-block; font: 600 10.5px var(--r-mono); text-transform: uppercase; letter-spacing: .05em;
+  padding: 1px 6px; border-radius: 4px; border: 1px solid var(--r-bot); color: var(--r-bot-ink); background: transparent;
+}
+
+/* ---------- clause: a controlled-language sentence and the document behind a chip or a nogood */
+.r-clause { margin: 0; padding: 6px 10px; border-left: 3px solid var(--r-line); background: var(--r-surface-2); border-radius: 0 8px 8px 0; font-size: 13px; color: var(--r-ink); min-width: 0; }
+.r-clause__ace { display: block; font-size: 13.5px; overflow-wrap: anywhere; }
+.r-clause__doc { display: block; margin-top: 3px; font-size: 11.5px; color: var(--r-ink-2); overflow-wrap: anywhere; }
+.r-clause__doc a { color: inherit; }
+.r-clause__id { font: 500 11px var(--r-mono); color: var(--r-ink-2); }
+
+/* ---------- verdict (status scale from the label) ----------
+   .r-status  inline: a coloured glyph and plain text, for table cells
+   .r-verdict a filled badge, for the head of a card
+   kinds: .is-ready ✓ sage · .is-risk ◐ blue · .is-exception ◆ blue dashed · .is-blocked ⊥ red · .is-neutral */
+.r-status { white-space: nowrap; color: inherit; }
+.r-status > i { display: inline-block; min-width: 1.1em; text-align: center; font-style: normal; font-weight: 700; }
+.r-status.is-ready > i { color: var(--r-ok); }
+.r-status.is-risk > i, .r-status.is-exception > i { color: var(--r-as); }
+.r-status.is-blocked > i { color: var(--r-bot); }
+.r-status.is-neutral > i { color: var(--r-ink-2); }
+.r-verdict {
+  display: inline-flex; align-items: center; gap: 6px; padding: 3px 11px 3px 8px; border-radius: 999px;
+  font-weight: 650; font-size: 13.5px; border: 1.5px solid currentColor; white-space: nowrap;
+}
+.r-verdict > i { font-style: normal; font-weight: 700; }
+.r-verdict.is-ready { color: var(--r-ok-ink); background: var(--r-ok-bg); border-color: var(--r-ok); }
+.r-verdict.is-risk { color: var(--r-as-ink); background: var(--r-as-bg); border-color: var(--r-as); }
+.r-verdict.is-exception { color: var(--r-as-ink); background: var(--r-as-bg); border-color: var(--r-as); border-style: dashed; }
+.r-verdict.is-blocked { color: var(--r-bot-ink); background: var(--r-bot-bg); border-color: var(--r-bot); }
+.r-verdict.is-neutral { color: var(--r-ink-2); background: var(--r-surface-2); border-color: var(--r-line); }
+
+/* the at-risk glyph is drawn, not typed: a half-filled disc in the current colour, the same in every font */
+.r-half {
+  display: inline-block; width: .78em; height: .78em; border-radius: 50%; vertical-align: -0.06em;
+  border: 1.6px solid currentColor; background: linear-gradient(90deg, currentColor 50%, transparent 50%);
+}
+.r-status > i > .r-half, .r-verdict > i > .r-half { margin: 0 .08em; }
+
+/* ---------- magnitude: a neutral meter and bar (pewter ramp) */
+.r-meter { display: inline-block; vertical-align: middle; width: 90px; height: 6px; background: var(--r-mag-track); border-radius: 3px; overflow: hidden; }
+.r-meter > span { display: block; height: 100%; background: var(--r-mag-fill); border-radius: 0 3px 3px 0; }
+.r-meter.is-big { width: 100%; height: 8px; }
+.r-bar { display: inline-block; vertical-align: middle; height: 6px; background: var(--r-mag-fill); border-radius: 0 3px 3px 0; }
+
+/* ---------- provenance tag: neutral outline with a glyph, never a logic hue
+   .is-live ● · .is-mock ◌ (dashed) · .is-scenario ◇ · .is-recorded ▪ · .is-real ◆ */
+.r-tag {
+  display: inline-flex; align-items: center; gap: 4px; padding: 0 6px; border-radius: 4px;
+  border: 1px solid var(--r-line); color: var(--r-ink-2); background: transparent;
+  font: 600 10.5px var(--r-mono); text-transform: uppercase; letter-spacing: .05em; line-height: 1.7; white-space: nowrap;
+}
+.r-tag.is-live::before { content: "●"; }
+.r-tag.is-mock { border-style: dashed; }
+.r-tag.is-mock::before { content: "◌"; }
+.r-tag.is-scenario::before { content: "◇"; }
+.r-tag.is-recorded::before { content: "▪"; }
+.r-tag.is-real::before { content: "◆"; }
+
+/* ---------- 4. the Why card: five questions in one place
+   Verdict → Label → Nogood → Clause → Next action. Lives in a .r-sheet: a side sheet on a wide screen or an
+   iPad in landscape (the page stays usable beside it), a bottom sheet in portrait and on a phone. */
+.r-why { display: flex; flex-direction: column; gap: 14px; color: var(--r-ink); font-size: 13.5px; line-height: 1.45; min-width: 0; }
+.r-why__title { display: flex; flex-direction: column; gap: 2px; }
+.r-why__title h2 {
+  margin: 0; font-family: inherit; font-size: 18px; line-height: 1.25; font-weight: 650; font-style: normal;
+  letter-spacing: normal; text-transform: none; color: var(--r-ink); overflow-wrap: anywhere;
+}
+.r-why__title h2:focus { outline: none; }
+.r-why__sub { color: var(--r-ink-2); font-size: 12.5px; overflow-wrap: anywhere; }
+.r-why__q { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.r-why__q > h3 {
+  margin: 0; display: flex; align-items: baseline; gap: 8px;
+  font-family: inherit; font-size: 11.5px; font-weight: 700; line-height: 1.3; font-style: normal;
+  letter-spacing: .07em; text-transform: uppercase; color: var(--r-ink-2);
+}
+.r-why__q > h3 .r-why__n { font: 600 11px var(--r-mono); color: var(--r-ink-2); opacity: .8; }
+.r-why__q p { margin: 0; }
+.r-why__lead { font-size: 14px; }
+.r-why__lead b { font-weight: 650; }
+.r-why__facts { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 2px 12px; margin: 0; font-size: 12.5px; }
+.r-why__facts dt { color: var(--r-ink-2); }
+.r-why__facts dd { margin: 0; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
+.r-why__list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.r-why__muted { color: var(--r-ink-2); font-size: 12.5px; }
+.r-why__next { padding: 8px 10px; border-radius: 8px; border: 1px solid var(--r-line); background: var(--r-surface-2); }
+
+.r-sheet {
+  position: fixed; z-index: 60; display: flex; flex-direction: column;
+  background: var(--r-surface); color: var(--r-ink); box-shadow: var(--r-shadow);
+  border: 1px solid var(--r-line);
+  /* bottom sheet by default (portrait, phone) */
+  left: 0; right: 0; bottom: 0; max-height: min(82vh, 82dvh); border-radius: 16px 16px 0 0;
+  padding-bottom: env(safe-area-inset-bottom);
+}
+.r-sheet[hidden] { display: none; }
+.r-sheet__bar { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 10px 6px 16px; border-bottom: 1px solid var(--r-line); }
+.r-sheet__grip { width: 40px; height: 4px; border-radius: 2px; background: var(--r-line); margin: 0 auto; position: absolute; left: 0; right: 0; top: 5px; }
+.r-sheet__label { font: 700 11px var(--r-mono); letter-spacing: .08em; text-transform: uppercase; color: var(--r-ink-2); }
+.r-sheet__close {
+  appearance: none; -webkit-appearance: none; border: 1px solid var(--r-line); background: var(--r-surface-2); color: var(--r-ink);
+  width: 34px; height: 34px; border-radius: 9px; font-size: 18px; line-height: 1; cursor: pointer;
+}
+.r-sheet__close:focus-visible { outline: 2px solid var(--r-as); outline-offset: 2px; }
+.r-sheet__body { overflow: auto; -webkit-overflow-scrolling: touch; padding: 14px 16px 18px; overscroll-behavior: contain; }
+.r-sheet__body:focus { outline: none; }
+.r-sheet-backdrop { position: fixed; inset: 0; z-index: 59; background: rgb(10 10 10 / .28); }
+.r-sheet-backdrop[hidden] { display: none; }
+@media (min-width: 900px) and (orientation: landscape), (min-width: 1200px) {
+  .r-sheet {
+    left: auto; top: 0; bottom: 0; right: 0; width: min(440px, 42vw); max-height: none;
+    border-radius: 0; border-width: 0 0 0 1px;
+  }
+  .r-sheet__grip { display: none; }
+  .r-sheet-backdrop { display: none; }
+  /* a page that opens a side sheet can pad itself so the sheet never covers the row that opened it */
+  body.r-sheet-open { padding-right: min(440px, 42vw); }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .r-sheet:not([hidden]) { animation: r-sheet-up .22s ease-out; }
+  @media (min-width: 900px) and (orientation: landscape), (min-width: 1200px) {
+    .r-sheet:not([hidden]) { animation-name: r-sheet-in; }
+  }
+}
+@keyframes r-sheet-up { from { transform: translateY(24px); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes r-sheet-in { from { transform: translateX(24px); opacity: 0; } to { transform: none; opacity: 1; } }
+
+@media print {
+  .r-sheet, .r-sheet-backdrop { display: none !important; }
+  body.r-sheet-open { padding-right: 0; }
+}

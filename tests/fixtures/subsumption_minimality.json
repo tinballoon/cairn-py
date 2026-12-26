@@ -1,0 +1,22 @@
+{
+  "name": "subsumption_minimality",
+  "description": "Label minimality: a superset environment never survives once a subset supports the node, whether the subset arrives later at the same node or flows in from an antecedent; incomparable environments are both kept.",
+  "events": [
+    {"kind": "assumption", "payload": {"datum": "a"}},
+    {"kind": "assumption", "payload": {"datum": "b"}},
+    {"kind": "assumption", "payload": {"datum": "c"}},
+    {"kind": "node", "payload": {"datum": "n"}},
+    {"kind": "node", "payload": {"datum": "m"}},
+    {"kind": "node", "payload": {"datum": "k"}},
+    {"kind": "justification", "payload": {"consequent": "n", "antecedents": ["a", "b"], "informant": ""}},
+    {"kind": "justification", "payload": {"consequent": "m", "antecedents": ["a", "b", "c"], "informant": ""}},
+    {"kind": "justification", "payload": {"consequent": "k", "antecedents": ["b", "c"], "informant": ""}},
+    {"kind": "justification", "payload": {"consequent": "m", "antecedents": ["n"], "informant": ""}},
+    {"kind": "justification", "payload": {"consequent": "k", "antecedents": ["n", "c"], "informant": ""}},
+    {"kind": "justification", "payload": {"consequent": "n", "antecedents": ["a"], "informant": ""}}
+  ],
+  "expected": {
+    "labels": {"k": [["a", "c"], ["b", "c"]], "m": [["a"]], "n": [["a"]]},
+    "nogoods": []
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "name": "nogood_before_derivation",
+  "description": "A nogood ⊥ ← g, n is declared while n has no label yet; when n is later derived from h the contradiction justification must re-fire and make {g, h} a nogood (⊥ is an ordinary node whose label is the nogood database).",
+  "events": [
+    {"kind": "assumption", "payload": {"datum": "g"}},
+    {"kind": "assumption", "payload": {"datum": "h"}},
+    {"kind": "node", "payload": {"datum": "n"}},
+    {"kind": "node", "payload": {"datum": "e"}},
+    {"kind": "nogood", "payload": {"antecedents": [1, 3]}},
+    {"kind": "justification", "payload": {"consequent": 4, "antecedents": [1, 2]}},
+    {"kind": "justification", "payload": {"consequent": 3, "antecedents": [2]}}
+  ],
+  "expected": {
+    "labels": {"3": [[2]], "4": []},
+    "nogoods": [[1, 2]]
+  }
+}

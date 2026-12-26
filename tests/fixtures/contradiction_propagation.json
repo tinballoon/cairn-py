@@ -1,0 +1,26 @@
+{
+  "name": "contradiction_propagation",
+  "description": "A nogood declared after derivation prunes every downstream environment that contains it (including strict supersets), leaves unrelated environments alone, and a nogood declared through a derived node is recorded in terms of that node's assumptions.",
+  "events": [
+    {"kind": "assumption", "payload": {"datum": "a"}},
+    {"kind": "assumption", "payload": {"datum": "b"}},
+    {"kind": "assumption", "payload": {"datum": "c"}},
+    {"kind": "node", "payload": {"datum": "n1"}},
+    {"kind": "node", "payload": {"datum": "n2"}},
+    {"kind": "node", "payload": {"datum": "n3"}},
+    {"kind": "node", "payload": {"datum": "m"}},
+    {"kind": "node", "payload": {"datum": "d"}},
+    {"kind": "justification", "payload": {"consequent": "n1", "antecedents": ["a", "b"], "informant": ""}},
+    {"kind": "justification", "payload": {"consequent": "n2", "antecedents": ["n1", "c"], "informant": ""}},
+    {"kind": "justification", "payload": {"consequent": "n3", "antecedents": ["c"], "informant": ""}},
+    {"kind": "justification", "payload": {"consequent": "n3", "antecedents": ["n1"], "informant": ""}},
+    {"kind": "justification", "payload": {"consequent": "m", "antecedents": ["a"], "informant": ""}},
+    {"kind": "justification", "payload": {"consequent": "d", "antecedents": ["a", "c"], "informant": ""}},
+    {"kind": "nogood", "payload": {"antecedents": ["a", "b"], "informant": ""}},
+    {"kind": "nogood", "payload": {"antecedents": ["d"], "informant": ""}}
+  ],
+  "expected": {
+    "labels": {"a": [["a"]], "d": [], "m": [["a"]], "n1": [], "n2": [], "n3": [["c"]]},
+    "nogoods": [["a", "b"], ["a", "c"]]
+  }
+}

@@ -1,0 +1,75 @@
+# SPDX-License-Identifier: Apache-2.0
+# Copyright 2026 Tin Balloon LLC
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "cairn-py"
+version = "0.1.0"
+description = "Negation-explicit assumption-based truth maintenance (de Kleer ATMS) with Postgres persistence, REST API, and MCP server"
+readme = "README.md"
+license = "Apache-2.0"
+requires-python = ">=3.12"
+authors = [{ name = "Tin Balloon LLC" }]
+keywords = ["atms", "tms", "truth-maintenance", "de-kleer", "assumption-based", "mcp"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Intended Audience :: Developers",
+    "Intended Audience :: Science/Research",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Topic :: Scientific/Engineering :: Artificial Intelligence",
+]
+dependencies = [
+    "fastapi>=0.132",  # from here a body with no content type is not read as JSON (SECURITY.md)
+    "uvicorn[standard]>=0.31.1",  # mcp 2.4 takes no older one, and no older pydantic
+    "pydantic>=2.12",
+    "psycopg[binary]>=3.1.12,<3.4",  # the ones natms.store.postgres._heard_within has been run on
+    "mcp>=2.4",  # 2.3 lets in a Host or an Origin that only begins as an allowed one
+    "anyio>=4.10,<5",  # natms.threads sets anyio 4's default thread limiter (EXTENSIONS.md §10)
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8", "httpx>=0.27", "hypothesis>=6.100", "ruff>=0.17,<0.18", "build>=1.2", "twine>=5",
+       "packaging>=24",  # tests/test_image_lock.py reads the locks with it
+       "hatchling>=1.27"]  # tests/test_license_metadata.py makes the metadata with it
+
+[project.scripts]
+natms-api = "natms.api.app:main"
+natms-mcp = "natms.mcp.server:main"
+
+[project.urls]
+Homepage = "https://www.tinballoon.com"
+Repository = "https://github.com/tinballoon/cairn-py"
+Issues = "https://github.com/tinballoon/cairn-py/issues"
+Changelog = "https://github.com/tinballoon/cairn-py/blob/main/CHANGELOG.md"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/natms"]
+
+[tool.hatch.build.targets.sdist]
+# named, not the checkout: tests/test_sdist_contents.py
+include = ["/src", "/tests", "/migrations", "/docs", "/bench", "/scripts", "/dist", "/.github",
+           "/pyproject.toml", "/LICENSE", "/NOTICE", "/README.md", "/CHANGELOG.md", "/CONTRACT.md",
+           "/EXTENSIONS.md", "/CONTRIBUTING.md", "/CODE_OF_CONDUCT.md", "/SECURITY.md",
+           "/Dockerfile", "/.dockerignore", "/docker-compose.yml", "/.env.example",
+           "/requirements.lock", "/requirements-build.in", "/requirements-build.lock", "/.gitignore"]
+exclude = ["__pycache__", "*.pyc", ".hypothesis"]
+
+[tool.ruff]
+line-length = 110
+target-version = "py312"
+
+[tool.ruff.lint]
+# Errors, likely bugs and old idioms, less the rules the code does not meet yet: any finding is a new one.
+select = ["B", "E", "F", "SIM", "UP", "W"]
+ignore = ["B008", "B023", "B905", "E501", "SIM108", "SIM110", "SIM117", "UP017", "UP035", "UP037", "UP047"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["E402", "E741", "F401", "F541", "F841", "SIM300"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

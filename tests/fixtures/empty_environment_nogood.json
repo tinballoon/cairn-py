@@ -1,0 +1,20 @@
+{
+  "name": "empty_environment_nogood",
+  "description": "Contradicting a premise makes the empty environment a nogood; from then on nothing is consistent, so premises and assumptions created later get the empty label and every justification contributes nothing.",
+  "events": [
+    {"kind": "premise", "payload": {"datum": "p"}},
+    {"kind": "assumption", "payload": {"datum": "a"}},
+    {"kind": "node", "payload": {"datum": "x"}},
+    {"kind": "justification", "payload": {"consequent": "x", "antecedents": ["a"], "informant": ""}},
+    {"kind": "nogood", "payload": {"antecedents": ["p"], "informant": ""}},
+    {"kind": "premise", "payload": {"datum": "q"}},
+    {"kind": "assumption", "payload": {"datum": "b"}},
+    {"kind": "node", "payload": {"datum": "y"}},
+    {"kind": "justification", "payload": {"consequent": "y", "antecedents": ["b"], "informant": ""}},
+    {"kind": "justification", "payload": {"consequent": "y", "antecedents": [], "informant": ""}}
+  ],
+  "expected": {
+    "labels": {"a": [], "b": [], "p": [], "q": [], "x": [], "y": []},
+    "nogoods": [[]]
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "name": "xor_exactly_one",
+  "description": "Exactly one of a, b, c holds: pairwise nogoods give at-most-one, the nogood {¬a, ¬b, ¬c} gives at-least-one; a node supported by any single choice keeps three unit environments, a node needing two choices is out.",
+  "events": [
+    {"kind": "assumption_pair", "payload": {"datum": "a"}},
+    {"kind": "assumption_pair", "payload": {"datum": "b"}},
+    {"kind": "assumption_pair", "payload": {"datum": "c"}},
+    {"kind": "nogood", "payload": {"antecedents": [1, 3], "informant": "at most one"}},
+    {"kind": "nogood", "payload": {"antecedents": [1, 5], "informant": "at most one"}},
+    {"kind": "nogood", "payload": {"antecedents": [3, 5], "informant": "at most one"}},
+    {"kind": "nogood", "payload": {"antecedents": [2, 4, 6], "informant": "at least one"}},
+    {"kind": "node", "payload": {"datum": "some_chosen"}},
+    {"kind": "justification", "payload": {"consequent": 7, "antecedents": [1]}},
+    {"kind": "justification", "payload": {"consequent": 7, "antecedents": [3]}},
+    {"kind": "justification", "payload": {"consequent": 7, "antecedents": [5]}},
+    {"kind": "node", "payload": {"datum": "b_and_c"}},
+    {"kind": "justification", "payload": {"consequent": 8, "antecedents": [3, 5]}}
+  ],
+  "expected": {
+    "labels": {"7": [[1], [3], [5]], "8": []},
+    "nogoods": [[1, 2], [3, 4], [5, 6], [1, 3], [1, 5], [3, 5], [2, 4, 6]]
+  }
+}

@@ -1,0 +1,2 @@
+# What [build-system] requires names in pyproject.toml (tests/test_image_lock.py holds it).
+hatchling

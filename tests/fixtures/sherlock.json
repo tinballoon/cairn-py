@@ -1,0 +1,21 @@
+{
+  "name": "sherlock",
+  "description": "Eliminate the impossible: three suspects, two ruled out by evidence.",
+  "events": [
+    {"kind": "assumption", "payload": {"datum": "butler"}},
+    {"kind": "assumption", "payload": {"datum": "cook"}},
+    {"kind": "assumption", "payload": {"datum": "gardener"}},
+    {"kind": "premise", "payload": {"datum": "butler_has_alibi"}},
+    {"kind": "premise", "payload": {"datum": "cook_was_abroad"}},
+    {"kind": "node", "payload": {"datum": "someone_is_guilty"}},
+    {"kind": "nogood", "payload": {"antecedents": ["butler", "butler_has_alibi"], "informant": ""}},
+    {"kind": "nogood", "payload": {"antecedents": ["cook", "cook_was_abroad"], "informant": ""}},
+    {"kind": "justification", "payload": {"consequent": "someone_is_guilty", "antecedents": ["butler"], "informant": ""}},
+    {"kind": "justification", "payload": {"consequent": "someone_is_guilty", "antecedents": ["cook"], "informant": ""}},
+    {"kind": "justification", "payload": {"consequent": "someone_is_guilty", "antecedents": ["gardener"], "informant": ""}}
+  ],
+  "expected": {
+    "labels": {"someone_is_guilty": [["gardener"]]},
+    "nogoods": [["butler"], ["cook"]]
+  }
+}

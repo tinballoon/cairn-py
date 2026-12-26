@@ -1,0 +1,170 @@
+<!doctype html>
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<!-- Copyright 2026 Tin Balloon LLC -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<meta name="description" content="Explore a negation-explicit assumption-based truth maintenance system: justification graph, labels as worlds, context lens, nogoods.">
+<title>Cairn ATMS Explorer</title>
+<link rel="stylesheet" href="reasoning.css">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<a class="skip" href="#graph-card">Skip to graph</a>
+<header class="top">
+  <div class="brand">
+    <svg class="mark" viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="19.5" rx="8" ry="2.6"/><ellipse cx="12" cy="13.6" rx="5.8" ry="2.4"/><ellipse cx="12" cy="8.2" rx="3.9" ry="2.1"/><ellipse cx="12" cy="3.8" rx="2.2" ry="1.5"/></svg>
+    <span class="wordmark">Cairn</span>
+    <span class="tagline">negation-explicit ATMS</span>
+  </div>
+  <div class="top-controls">
+    <label class="select-wrap">
+      <span class="sr-only">Scenario or instance</span>
+      <select id="scenario" aria-label="Scenario or instance"></select>
+    </label>
+    <span id="mode" class="mode-pill" role="status"></span>
+    <button id="theme-btn" class="btn ghost icon" type="button" aria-label="Colour theme: automatic" title="Colour theme">
+      <svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="6.5"/><path d="M10 3.5a6.5 6.5 0 0 1 0 13z" class="fill"/></svg>
+    </button>
+    <button id="concepts-btn" class="btn ghost" type="button" aria-haspopup="dialog">Concepts</button>
+  </div>
+</header>
+
+<main class="layout">
+  <section class="stage" aria-labelledby="sc-title">
+    <div class="scenario-head">
+      <h1 id="sc-title">Loading</h1>
+      <p id="sc-desc"></p>
+    </div>
+
+    <div class="timeline" role="group" aria-label="Event timeline">
+      <div class="tl-buttons">
+        <button class="btn icon" id="tl-first" type="button" aria-label="First step"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 4v12M15 4l-7 6 7 6z" class="fill"/></svg></button>
+        <button class="btn icon" id="tl-prev" type="button" aria-label="Previous step"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M13 4l-7 6 7 6z" class="fill"/></svg></button>
+        <button class="btn icon primary" id="tl-play" type="button" aria-label="Play"><svg viewBox="0 0 20 20" aria-hidden="true"><path id="play-glyph" d="M7 4l9 6-9 6z" class="fill"/></svg></button>
+        <button class="btn icon" id="tl-next" type="button" aria-label="Next step"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M7 4l7 6-7 6z" class="fill"/></svg></button>
+        <button class="btn icon" id="tl-last" type="button" aria-label="Latest step"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M15 4v12M5 4l7 6-7 6z" class="fill"/></svg></button>
+      </div>
+      <div class="tl-track">
+        <input id="tl-range" type="range" min="0" max="0" value="0" step="1" aria-label="Step">
+        <div id="tl-ticks" class="tl-ticks" aria-hidden="true"></div>
+      </div>
+      <div class="tl-step" id="tl-step" aria-live="polite"></div>
+      <p class="tl-event" id="tl-event"></p>
+    </div>
+
+    <div class="graph-card" id="graph-card" tabindex="-1">
+      <div class="graph-toolbar">
+        <ul class="legend" aria-label="Legend">
+          <li><span class="sw sw-premise"></span>Premise</li>
+          <li><span class="sw sw-as"></span>Assumption</li>
+          <li><span class="sw sw-neg"></span>Negation</li>
+          <li><span class="sw sw-node"></span>Derived</li>
+          <li><span class="sw sw-bot"></span>⊥ / nogood</li>
+          <li><span class="sw sw-j"></span>Justification</li>
+        </ul>
+        <div class="zoom" role="group" aria-label="Zoom">
+          <label class="check"><input type="checkbox" id="bridges"> complement bridges</label>
+          <button class="btn icon sm" id="zoom-out" type="button" aria-label="Zoom out">−</button>
+          <button class="btn sm" id="zoom-fit" type="button">Fit</button>
+          <button class="btn icon sm" id="zoom-in" type="button" aria-label="Zoom in">+</button>
+        </div>
+      </div>
+      <div class="graph-scroll" id="graph-scroll">
+        <svg id="graph" role="group" aria-label="Justification graph" aria-describedby="graph-status"></svg>
+      </div>
+      <div class="graph-status" id="graph-status" aria-live="polite"></div>
+    </div>
+  </section>
+
+  <aside class="panels" aria-label="Reasoning panels">
+    <section class="card" id="lens-card" aria-labelledby="lens-h">
+      <header class="card-head">
+        <h2 id="lens-h">Context lens</h2>
+        <button class="btn sm ghost" id="lens-clear" type="button">Clear</button>
+      </header>
+      <p class="hint">Pick assumptions to form one context. Every node that holds in it stays lit; the rest fade. Labels already cover every context at once, so nothing is recomputed.</p>
+      <div id="lens-chips" class="lens-chips" role="group" aria-label="Assumptions in the context"></div>
+      <div id="lens-result" class="lens-result" aria-live="polite"></div>
+    </section>
+
+    <section class="card" id="node-card" aria-labelledby="node-h">
+      <header class="card-head"><h2 id="node-h">Label</h2><span id="node-kind"></span></header>
+      <div id="node-body"></div>
+    </section>
+
+    <section class="card" id="change-card" aria-labelledby="change-h">
+      <header class="card-head"><h2 id="change-h">This step</h2><span id="change-count" class="count"></span></header>
+      <div id="change-body"></div>
+    </section>
+
+    <section class="card" id="nogood-card" aria-labelledby="nogood-h">
+      <header class="card-head"><h2 id="nogood-h">Nogoods</h2><span id="nogood-count" class="count bad"></span></header>
+      <p class="hint">Minimal sets of assumptions that cannot hold together. Any environment containing one is removed from every label.</p>
+      <ul id="nogood-list" class="env-list"></ul>
+    </section>
+
+    <section class="card" id="builder-card" aria-labelledby="builder-h" hidden>
+      <header class="card-head">
+        <h2 id="builder-h">Add to this instance</h2>
+        <button class="btn sm ghost" id="new-instance" type="button">New empty instance</button>
+      </header>
+      <form id="builder" class="builder" autocomplete="off">
+        <label class="field"><span>Kind</span>
+          <select id="b-kind">
+            <option value="premise">Premise</option>
+            <option value="assumption">Assumption</option>
+            <option value="assumption_pair" selected>Assumption pair (A / ¬A)</option>
+            <option value="node">Node</option>
+            <option value="justification">Justification</option>
+            <option value="nogood">Nogood</option>
+          </select>
+        </label>
+        <label class="field" data-for="premise assumption assumption_pair node"><span>Datum</span><input id="b-datum" type="text" placeholder="e.g. valve_open"></label>
+        <label class="field" data-for="assumption_pair"><span>Negation datum <em>optional</em></span><input id="b-neg" type="text" placeholder="defaults to ¬datum"></label>
+        <label class="field" data-for="justification"><span>Consequent</span><select id="b-consequent"></select></label>
+        <fieldset class="field" data-for="justification nogood"><legend>Antecedents</legend><div id="b-antecedents" class="pick"></div></fieldset>
+        <label class="field" data-for="justification nogood"><span>Informant <em>optional</em></span><input id="b-informant" type="text" placeholder="why this rule holds"></label>
+        <div class="builder-actions">
+          <button class="btn primary" type="submit" id="b-submit">Add</button>
+          <p id="b-msg" class="b-msg" role="status"></p>
+        </div>
+      </form>
+    </section>
+  </aside>
+</main>
+
+<dialog id="concepts" aria-labelledby="concepts-h">
+  <form method="dialog" class="dialog-close"><button class="btn ghost sm" aria-label="Close">Close</button></form>
+  <h2 id="concepts-h">How to read this</h2>
+  <p class="lede">An assumption-based truth maintenance system (de Kleer, 1986) keeps track of <em>which sets of assumptions</em> each conclusion rests on, so every line of reasoning is available at once.</p>
+  <dl class="concepts">
+    <dt><span class="sw sw-as"></span>Assumption</dt>
+    <dd>Something taken as given for the sake of argument. It may be in or out of any context.</dd>
+    <dt><span class="sw sw-neg"></span>Assumption pair A / ¬A</dt>
+    <dd>An assumption created with its explicit negation, linked by a dashed bar. No context may hold both; that rule is itself a nogood.</dd>
+    <dt><span class="sw sw-premise"></span>Premise</dt>
+    <dd>Holds unconditionally. Its label is the empty environment ∅.</dd>
+    <dt><span class="sw sw-j"></span>Justification</dt>
+    <dd>A rule <em>consequent ⇐ antecedents</em>: if every antecedent holds, so does the consequent. The informant records why. Hover an edge to see it.</dd>
+    <dt>Environment, context</dt>
+    <dd>A set of assumptions, drawn as <span class="env inline"><span class="chip as">a</span><span class="chip as">b</span></span>.</dd>
+    <dt>Label</dt>
+    <dd>The minimal consistent environments under which a node holds: the worlds in which it is true. A node holds in a context exactly when one of its label environments is inside that context.</dd>
+    <dt><span class="sw sw-bot"></span>⊥ and nogoods</dt>
+    <dd>⊥ is contradiction. Whatever would derive ⊥ is a nogood: a minimal set of assumptions that cannot hold together. Every environment that contains a nogood is pruned from every label, including ones derived later.</dd>
+  </dl>
+  <h3>Using the explorer</h3>
+  <ul class="howto">
+    <li><strong>Timeline</strong> replays the event log one step at a time; the right-hand panels show what each step changed.</li>
+    <li><strong>Select a node</strong> to see its label. Hover or focus an environment to trace why the node holds there.</li>
+    <li><strong>Context lens</strong>: choose assumptions and the graph shows what holds in that one world, or which nogood rules it out.</li>
+  </ul>
+</dialog>
+
+<div id="tooltip" class="tooltip" role="tooltip" hidden></div>
+<script type="module" src="app.js"></script>
+</body>
+</html>

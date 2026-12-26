@@ -1,0 +1,22 @@
+{
+  "name": "gde_series",
+  "description": "GDE-style diagnosis of two components in series: the prediction z=1 rests on {ok_A, ok_B}; contradicting it with the observation z=0 yields that pair as the minimal conflict, and the single-fault candidates ¬ok_A, ¬ok_B each support some_fault. Uses premises for observations, which carry the empty environment.",
+  "events": [
+    {"kind": "assumption_pair", "payload": {"datum": "ok_A"}},
+    {"kind": "assumption_pair", "payload": {"datum": "ok_B"}},
+    {"kind": "premise", "payload": {"datum": "x_eq_1"}},
+    {"kind": "premise", "payload": {"datum": "z_obs_eq_0"}},
+    {"kind": "node", "payload": {"datum": "y_eq_1"}},
+    {"kind": "node", "payload": {"datum": "z_pred_eq_1"}},
+    {"kind": "node", "payload": {"datum": "some_fault"}},
+    {"kind": "justification", "payload": {"consequent": "y_eq_1", "antecedents": ["ok_A", "x_eq_1"], "informant": "A passes x through"}},
+    {"kind": "justification", "payload": {"consequent": "z_pred_eq_1", "antecedents": ["ok_B", "y_eq_1"], "informant": "B passes y through"}},
+    {"kind": "nogood", "payload": {"antecedents": ["z_pred_eq_1", "z_obs_eq_0"], "informant": "prediction contradicts observation"}},
+    {"kind": "justification", "payload": {"consequent": "some_fault", "antecedents": ["¬ok_A"], "informant": ""}},
+    {"kind": "justification", "payload": {"consequent": "some_fault", "antecedents": ["¬ok_B"], "informant": ""}}
+  ],
+  "expected": {
+    "labels": {"some_fault": [["¬ok_A"], ["¬ok_B"]], "y_eq_1": [["ok_A"]], "z_pred_eq_1": []},
+    "nogoods": [["¬ok_A", "ok_A"], ["¬ok_B", "ok_B"], ["ok_A", "ok_B"]]
+  }
+}

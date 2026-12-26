@@ -1,0 +1,13 @@
+{
+  "name": "modus_tollens",
+  "description": "Modus tollens via assumption pairs: p→q and ¬q rule out p, so {p, ¬q} becomes a nogood by ordinary propagation through the (q, ¬q) complement justification.",
+  "events": [
+    {"kind": "assumption_pair", "payload": {"datum": "p"}},
+    {"kind": "assumption_pair", "payload": {"datum": "q"}},
+    {"kind": "justification", "payload": {"consequent": 3, "antecedents": [1], "informant": "p implies q"}}
+  ],
+  "expected": {
+    "labels": {"1": [[1]], "2": [[2]], "3": [[3], [1]], "4": [[4]]},
+    "nogoods": [[1, 2], [3, 4], [1, 4]]
+  }
+}

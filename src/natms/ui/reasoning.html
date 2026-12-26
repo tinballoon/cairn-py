@@ -1,0 +1,166 @@
+<!doctype html>
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<!-- Copyright 2026 Tin Balloon LLC -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<title>Reasoning vocabulary</title>
+<meta name="description" content="The shared tokens and components for showing ATMS reasoning: assumption chip, environment tray, label stack, nogood card, status scale, Why card.">
+<link rel="stylesheet" href="reasoning.css">
+<style>
+  :root { --ground: #f4f5f7; --card: #ffffff; --ink: #12151a; --ink-2: #444c59; --line: #d8dce2; color-scheme: light; }
+  :root[data-ground="parchment"] { --ground: #f5f2ed; --card: #faf7f1; --ink: #3d3d3b; --ink-2: #5a5852; --line: #e2dccf; }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --ground: #0d1015; --card: #151920; --ink: #eceff4; --ink-2: #b8c0cc; --line: #2a303a; color-scheme: dark; } }
+  :root[data-theme="dark"] { --ground: #0d1015; --card: #151920; --ink: #eceff4; --ink-2: #b8c0cc; --line: #2a303a; color-scheme: dark; }
+  :root[data-theme="dark"][data-ground="parchment"] { --ground: #1b1a18; --card: #222120; }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"])[data-ground="parchment"] { --ground: #1b1a18; --card: #222120; } }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--ground); color: var(--ink); font: 15px/1.5 ui-sans-serif, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  :root[data-ground="parchment"] body { font-family: Raleway, ui-sans-serif, -apple-system, "Segoe UI", sans-serif; }
+  .wrap { max-width: 1100px; margin: 0 auto; padding: 18px 16px 60px; }
+  header { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 8px 16px; }
+  h1 { font-size: 24px; margin: 0; letter-spacing: -0.01em; }
+  h2 { font-size: 13px; letter-spacing: .07em; text-transform: uppercase; color: var(--ink-2); margin: 30px 0 10px; }
+  p { max-width: 75ch; }
+  .controls { display: flex; gap: 8px; flex-wrap: wrap; font-size: 13px; }
+  select, button.plain { font: inherit; padding: 4px 8px; border: 1px solid var(--line); border-radius: 8px; background: var(--card); color: var(--ink); }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 12px; }
+  .box { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; min-width: 0; }
+  .box h3 { font-size: 14px; margin: 0 0 8px; }
+  .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 6px 0; }
+  .sw { display: grid; grid-template-columns: 34px 1fr; gap: 2px 10px; align-items: center; font-size: 12.5px; margin: 4px 0; }
+  .sw i { width: 34px; height: 22px; border-radius: 6px; border: 1px solid var(--line); display: block; }
+  .sw code { font-size: 11.5px; }
+  table { border-collapse: collapse; width: 100%; font-size: 13.5px; }
+  th, td { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { color: var(--ink-2); font-weight: 600; font-size: 12px; }
+  .muted { color: var(--ink-2); font-size: 13px; }
+  tr.pick { cursor: pointer; }
+  tr.pick:hover { background: color-mix(in srgb, var(--ink) 5%, transparent); }
+  tr.pick:focus-visible { outline: 2px solid var(--r-as); outline-offset: -2px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>Reasoning vocabulary</h1>
+    <div class="controls">
+      <label>Ground <select id="ground"><option value="cairn">Cairn grey</option><option value="parchment">parchment</option></select></label>
+      <label>Theme <select id="theme"><option value="auto">auto</option><option value="light">light</option><option value="dark">dark</option></select></label>
+    </div>
+  </header>
+  <p class="muted">The shared layer for every surface that shows ATMS reasoning: <code>reasoning.css</code> (tokens and components) and <code>reasoning.js</code> (builders and the label logic). Hue carries logic, ink density carries magnitude, chrome carries brand. Everything below is drawn by <code>reasoning.js</code> from the same calls a consumer makes.</p>
+
+  <h2>Tokens</h2>
+  <div class="grid" id="tokens"></div>
+
+  <h2>Status scale, from the label</h2>
+  <div class="box"><table><thead><tr><th>verdict</th><th>label condition</th><th>inline</th></tr></thead><tbody id="scale"></tbody></table></div>
+
+  <h2>1 · Assumption chip</h2>
+  <div class="box" id="chips"></div>
+
+  <h2>2 · Environment tray and label stack</h2>
+  <div class="grid"><div class="box" id="envs"></div><div class="box" id="labels"></div></div>
+
+  <h2>3 · Nogood card</h2>
+  <div class="grid" id="nogoods"></div>
+
+  <h2>Magnitude and provenance</h2>
+  <div class="box" id="mags"></div>
+
+  <h2>4 · Why card</h2>
+  <p class="muted">Opened by a tap or click on a row, never by hover. A side sheet on a wide screen or an iPad in landscape, a bottom sheet in portrait. Esc or × closes it and returns focus to the row.</p>
+  <div class="box"><table><thead><tr><th>thing</th><th>verdict</th><th>open terms</th></tr></thead><tbody id="things"></tbody></table></div>
+</div>
+
+<script src="reasoning.js"></script>
+<script>
+(function () {
+  'use strict';
+  const R = window.Reasoning, h = R.h, $ = s => document.querySelector(s);
+
+  function applyTheme() {
+    const t = $('#theme').value, g = $('#ground').value, de = document.documentElement;
+    if (t === 'auto') delete de.dataset.theme; else de.dataset.theme = t;
+    if (g === 'cairn') delete de.dataset.ground; else de.dataset.ground = g;
+  }
+  const qs = new URLSearchParams(location.search);
+  if (qs.get('theme')) $('#theme').value = qs.get('theme');
+  if (qs.get('ground')) $('#ground').value = qs.get('ground');
+  $('#theme').addEventListener('change', applyTheme); $('#ground').addEventListener('change', applyTheme); applyTheme();
+
+  const TOKENS = [
+    ['--r-as', 'an assumption, an environment, at risk, an unsigned term'],
+    ['--r-bot', '⊥, a nogood, an empty label, blocked — nothing else'],
+    ['--r-path', 'the derivation being traced (transient)'],
+    ['--r-ok', 'holds outright: signed, premise-only, ready'],
+    ['--r-premise-bg', 'premises and signed terms'],
+    ['--r-mag-4', 'magnitudes: risk, reach, score, capacity'],
+  ];
+  for (const [t, m] of TOKENS) $('#tokens').append(h('div', { class: 'box sw' }, h('i', { style: 'background:var(' + t + ')' }), h('div', null, h('code', null, t), h('div', { class: 'muted' }, m))));
+
+  for (const k of ['ready', 'risk', 'exception', 'blocked'])
+    $('#scale').append(h('tr', null, h('td', null, R.verdict(k)), h('td', null, R.VERDICTS[k].means), h('td', null, R.status(k))));
+
+  const c = $('#chips');
+  c.append(h('div', { class: 'row' },
+    R.chip({ name: 'review_approved', source: 'team' }), R.chip({ name: 'tests_green', source: 'ci', state: 'signed' }),
+    R.chip({ name: 'docs_current', source: 'docs', state: 'neg' }), R.chip({ name: 'load_tested', source: 'perf', states: ['nogood'] }),
+    R.chip({ name: 'old_branch', source: 'ci', state: 'pruned' }), R.chip({ name: 'review_approved', source: 'team', state: 'traced' })),
+    h('p', { class: 'muted' }, 'unsigned · signed (premise square) · denied or negated (hatched, dashed) · in a nogood (red ring) · pruned (struck) · traced (amber)'));
+
+  const e = $('#envs');
+  e.append(h('h3', null, 'Environment tray'),
+    h('div', { class: 'row' }, R.env([{ name: 'tests_green', source: 'ci', state: 'signed' }, { name: 'review_approved', source: 'team' }, { name: 'docs_current', source: 'docs' }])),
+    h('div', { class: 'row' }, R.env([])), h('div', { class: 'row' }, R.env([{ name: 'docs_current', source: 'docs' }, { name: 'docs_current', source: 'docs', state: 'neg' }], { bad: true })),
+    h('p', { class: 'muted' }, 'unsigned chips first · ∅ holds with nothing assumed · a nogood tray'));
+  const many = ['a1', 'a2', 'a3', 'a4', 'a5'].map(n => ({ name: 'rule_' + n, source: 'team:web' })).concat([{ name: 'notes_written', source: 'docs' }, { name: 'build_repeats', source: 'build', state: 'signed' }]);
+  $('#labels').append(h('h3', null, 'Label stack (folds past six chips by source)'),
+    R.label([many, [{ name: 'review_approved', source: 'team' }, { name: 'tests_green', source: 'ci', state: 'signed' }]]));
+
+  const ng = $('#nogoods');
+  ng.append(R.nogood({ kind: 'denial', title: 'docs_current is refused', source: 'docs',
+    env: [{ name: 'docs_current', source: 'docs' }, { name: 'docs_current', source: 'docs', state: 'neg' }],
+    clause: { id: 'guide.7', ace: 'If a team ships a release then the team updates the guide.', doc: { title: 'Release guide, section 7' } } }));
+  ng.append(R.nogood({ kind: 'declared', title: 'cannot both hold', source: 'policy',
+    env: [{ name: 'ship_friday', source: 'team' }, { name: 'freeze_week', source: 'policy', state: 'signed' }],
+    note: 'Declared by the release policy.', repair: 'move the release to Monday' }));
+
+  $('#mags').append(h('div', { class: 'row' }, R.meter(0.72, 'score 72%'), ' 72% ', R.meter(0.18, 'score 18%'), ' 18% ', h('span', { class: 'r-bar', style: 'width:48px' }), ' score'),
+    h('div', { class: 'row' }, R.tag('live'), R.tag('mock'), R.tag('scenario'), R.tag('recorded'), R.tag('real'), h('span', { class: 'r-src is-tag' }, '@team:web')));
+
+  const THINGS = [
+    { id: 'release_2_4', envs: [[{ name: 'review_approved', source: 'team' }, { name: 'tests_green', source: 'ci', state: 'signed' }], [{ name: 'hotfix_waiver', source: 'cto' }]] },
+    { id: 'release_2_3', envs: [[{ name: 'tests_green', source: 'ci', state: 'signed' }]] },
+    { id: 'release_2_2', envs: [[{ name: 'hotfix_waiver', source: 'cto' }]], exceptions: ['hotfix_waiver'] },
+    { id: 'release_2_1', envs: [], blocked: true },
+  ];
+  const sheet = R.sheet({ label: 'Why' });
+  for (const t of THINGS) {
+    const signed = n => t.envs.flat().some(x => x.name === n && x.state === 'signed');
+    const exc = n => (t.exceptions || []).includes(n);
+    const kind = R.labelStatus(t.envs, { signed, exception: exc });
+    const open = [...new Set(t.envs.flat().filter(x => x.state !== 'signed').map(x => x.name))];
+    const tr = h('tr', { class: 'pick', tabindex: '0' }, h('td', null, t.id), h('td', null, R.status(kind)), h('td', null, open.join(', ') || '—'));
+    const show = () => sheet.open(R.why({
+      title: t.id, sub: 'a worked example: a release that ships only under assumptions',
+      verdict: { kind, lead: R.VERDICTS[kind].means },
+      facts: [['environments', String(t.envs.length)], ['open terms', String(open.length)]],
+      label: { envs: t.envs, note: 'Each tray is one way it can hold; unsigned terms first.' },
+      nogoods: t.blocked ? [{ kind: 'declared', source: 'policy', title: 'ship_friday and freeze_week cannot both hold', env: [{ name: 'ship_friday', source: 'team' }, { name: 'freeze_week', source: 'policy', state: 'signed' }], clause: { ace: 'No release ships in a freeze week.', doc: { title: 'Release policy §2' } } }] : [],
+      clauses: [...new Map(t.envs.flat().map(x => [x.name, x])).values()].map(x => ({ name: x.name, source: x.source, state: x.state, items: [{ id: x.name + '.1', ace: 'The ' + x.name.replace(/_/g, ' ') + ' is recorded by ' + x.source + '.' }] })),
+      next: t.blocked ? { lead: 'Move the release out of the freeze week: the nogood no longer applies.' } :
+        kind === 'ready' ? { lead: 'Nothing to do: it holds outright.' } : { lead: 'Get review_approved signed: it is in every environment that does not need the waiver.', facts: [['recovers', 'the release no longer needs the waiver']] },
+    }), tr);
+    tr.addEventListener('click', show);
+    tr.addEventListener('keydown', ev => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); show(); } });
+    $('#things').append(tr);
+  }
+  if (qs.get('open') != null) $('#things tr:nth-child(' + (Number(qs.get('open')) + 1) + ')').click();
+})();
+</script>
+</body>
+</html>

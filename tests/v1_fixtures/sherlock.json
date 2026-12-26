@@ -1,0 +1,21 @@
+{
+  "name": "sherlock",
+  "description": "Eliminate the impossible: three suspects, two ruled out by evidence.",
+  "events": [
+    {"kind": "assumption", "payload": {"datum": "butler"}},
+    {"kind": "assumption", "payload": {"datum": "cook"}},
+    {"kind": "assumption", "payload": {"datum": "gardener"}},
+    {"kind": "premise", "payload": {"datum": "butler_has_alibi"}},
+    {"kind": "premise", "payload": {"datum": "cook_was_abroad"}},
+    {"kind": "node", "payload": {"datum": "someone_is_guilty"}},
+    {"kind": "nogood", "payload": {"antecedents": [1, 4]}},
+    {"kind": "nogood", "payload": {"antecedents": [2, 5]}},
+    {"kind": "justification", "payload": {"consequent": 6, "antecedents": [1]}},
+    {"kind": "justification", "payload": {"consequent": 6, "antecedents": [2]}},
+    {"kind": "justification", "payload": {"consequent": 6, "antecedents": [3]}}
+  ],
+  "expected": {
+    "labels": {"6": [[3]]},
+    "nogoods": [[1], [2]]
+  }
+}

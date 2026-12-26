@@ -1,0 +1,19 @@
+{
+  "name": "tweety_default",
+  "description": "Tweety default reasoning: birds fly under the assumption tweety_flies_assumed; a penguin is a bird that does not fly, and deriving ¬tweety_flies_assumed from the penguin case makes {tweety_is_penguin, tweety_flies_assumed} a nogood, so tweety_flies keeps only the bird+default environment.",
+  "events": [
+    {"kind": "assumption", "payload": {"datum": "tweety_is_bird"}},
+    {"kind": "assumption_pair", "payload": {"datum": "tweety_is_penguin"}},
+    {"kind": "assumption_pair", "payload": {"datum": "tweety_flies_assumed"}},
+    {"kind": "node", "payload": {"datum": "tweety_flies"}},
+    {"kind": "node", "payload": {"datum": "tweety_does_not_fly"}},
+    {"kind": "justification", "payload": {"consequent": 6, "antecedents": [1, 4], "informant": "birds fly by default"}},
+    {"kind": "justification", "payload": {"consequent": 1, "antecedents": [2], "informant": "penguins are birds"}},
+    {"kind": "justification", "payload": {"consequent": 7, "antecedents": [2], "informant": "penguins do not fly"}},
+    {"kind": "justification", "payload": {"consequent": 5, "antecedents": [7], "informant": "not flying denies the default"}}
+  ],
+  "expected": {
+    "labels": {"1": [[1], [2]], "4": [[4]], "5": [[5], [2]], "6": [[1, 4]], "7": [[2]]},
+    "nogoods": [[2, 3], [4, 5], [2, 4]]
+  }
+}
