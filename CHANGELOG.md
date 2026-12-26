@@ -8,9 +8,9 @@ All notable changes are recorded here. The format follows
 
 ## [Unreleased]
 
-## [0.1.0] - unreleased
+## [0.1.0] - 2026-12-26
 
-First public release. The date is set when the tag is pushed.
+First public release.
 
 ### Added
 - Negation-explicit ATMS core (labels, nogoods, complementary assumption pairs).
